@@ -1,3 +1,7 @@
 Django>=5.2,<5.3
 djangorestframework
 mysqlclient
+
+
+djangorestframework
+djangorestframework-simplejwt
