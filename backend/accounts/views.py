@@ -50,23 +50,24 @@ def get_student_profile_for_user(user):
     has_staff_profile = StaffMember.objects.filter(user=user).exists()
 
     if (
-        user.is_staff
-        or user.is_superuser
-        or has_staff_role
-        or has_staff_profile
-        or not user.groups.filter(name="STUDENT").exists()
+            user.is_staff
+            or user.is_superuser
+            or has_staff_role
+            or has_staff_profile
+            or not user.groups.filter(name="STUDENT").exists()
     ):
         raise PermissionDenied(
             "This operation requires a student account."
         )
 
-    try:
-        return Student.objects.get(user=user)
-    except Student.DoesNotExist:
-        raise PermissionDenied(
-            "Your student account is missing its Student profile. "
-            "Contact an administrator to repair it."
+    student, created = Student.objects.get_or_create(user=user)
+    if created:
+        # Optional: log the repair so an admin can see it happened.
+        import logging
+        logging.getLogger(__name__).warning(
+            "Auto-created missing Student profile for user %s", user.email
         )
+    return student
 
 
 class StudentRegistrationView(APIView):
@@ -355,10 +356,15 @@ class StudentDocumentDownloadView(APIView):
                 "You cannot access this document."
             )
 
+        download_name = (
+                document.original_filename
+                or os.path.basename(document.file.name)
+        )
+
         return FileResponse(
             document.file.open("rb"),
             as_attachment=True,
-            filename=os.path.basename(document.file.name),
+            filename=download_name,
             content_type="application/octet-stream"
         )
 

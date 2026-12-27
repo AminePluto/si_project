@@ -1,3 +1,4 @@
+import os
 import uuid
 
 from django.contrib.auth.models import AbstractUser
@@ -5,6 +6,14 @@ from django.db import models
 
 from .managers import UserManager
 
+def student_document_upload_path(instance, filename):
+    """
+    Store documents at:
+        student_documents/<owner-user-uuid>/<random-hex>.<ext>
+    """
+    extension = os.path.splitext(filename)[1].lower()
+    owner_id = instance.student.user_id
+    return f"student_documents/{owner_id}/{uuid.uuid4().hex}{extension}"
 
 ############
 #USER
@@ -254,7 +263,13 @@ class StudentDocument(models.Model):
     )
 
     file = models.FileField(
-        upload_to="student_documents/"
+        upload_to=student_document_upload_path
+    )
+
+    original_filename = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Filename as uploaded by the user; storage name is randomised."
     )
 
     verification_status = models.CharField(

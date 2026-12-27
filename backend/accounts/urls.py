@@ -134,4 +134,15 @@ urlpatterns = [
         FavouriteDetailView.as_view(),
         name="favourite-detail"
     ),
+
+    path(
+        "documents/",
+        MyStudentDocumentsView.as_view(),
+        name="student-documents",
+    ),
+    path(
+        "documents/<uuid:document_id>/download/",
+        StudentDocumentDownloadView.as_view(),
+        name="student-document-download",
+    ),
 ]
