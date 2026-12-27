@@ -4,7 +4,11 @@ from django.contrib.auth.models import Group, Permission
 
 ROLE_PERMISSIONS = {
 
-    "STUDENT": [],
+    "STUDENT": [
+    "view_residences",
+    "view_buildings",
+    "view_accommodation_units",
+    ],
 
     "ACCOMMODATION_OFFICER": [
         "view_dashboard",
@@ -18,9 +22,20 @@ ROLE_PERMISSIONS = {
 
     "RESIDENCE_MANAGER": [
         "view_dashboard",
-        "view_residences",
-        "manage_residences",
+
+        "view_buildings",
+        "manage_buildings",
+        "manage_floors",
+        "manage_flats",
+
+        "view_accommodation_units",
         "manage_accommodation_units",
+        "manage_accommodation_types",
+        "manage_unit_facilities",
+        "manage_unit_unavailability",
+        "view_unit_status_history",
+
+
         "view_bookings",
         "manage_bookings",
         "manage_inspections",

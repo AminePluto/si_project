@@ -11,22 +11,47 @@ from .managers import UserManager
 class User(AbstractUser):
     class Meta(AbstractUser.Meta):
         permissions = [
+            # Dashboard
             ("view_dashboard", "Can view dashboard"),
+            # Students
             ("view_students", "Can view students"),
+            # Applications
             ("view_applications", "Can view applications"),
             ("process_applications", "Can process applications"),
+            # Residences
             ("view_residences", "Can view residences"),
             ("manage_residences", "Can manage residences"),
+            # Buildings
+            ("view_buildings", "Can view buildings"),
+            ("manage_buildings", "Can manage buildings"),
+            ("manage_floors", "Can manage floors"),
+            ("manage_flats", "Can manage flats"),
+
+            # Accommodation
+            ("view_accommodation_units", "Can view accommodation units"),
             ("manage_accommodation_units", "Can manage accommodation units"),
+            ("manage_accommodation_types", "Can manage accommodation types"),
+            ("manage_unit_facilities", "Can manage unit facilities"),
+            ("manage_unit_unavailability", "Can manage unit unavailability"),
+            ("view_unit_status_history", "Can view unit status history"),
+
+            # Bookings
             ("view_bookings", "Can view bookings"),
             ("manage_bookings", "Can manage bookings"),
+            # Inspections
             ("manage_inspections", "Can manage inspections"),
+
+            # Finance
             ("view_financial_records", "Can view financial records"),
             ("manage_invoices", "Can manage invoices"),
             ("record_payments", "Can record payments"),
             ("manage_deposits", "Can manage security deposits"),
+
+            # Maintenance
             ("view_maintenance", "Can view maintenance"),
             ("manage_maintenance", "Can manage maintenance"),
+
+            # Complaints and staff
             ("manage_complaints", "Can manage complaints"),
             ("manage_staff", "Can manage staff"),
         ]
