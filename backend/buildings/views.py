@@ -198,7 +198,7 @@ class AccommodationUnitViewSet(
                 unit=unit,
                 old_status=old_status,
                 new_status=new_status,
-                changed_by=getattr(request.user, "staffmember", None),
+                changed_by=request.user.staff_profile,
                 reason=reason
             )
 

@@ -3,6 +3,7 @@ import uuid
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from config import settings
 from .managers import UserManager
 
 
@@ -125,7 +126,7 @@ class Student(models.Model):
     )
 
     user = models.OneToOneField(
-        "accounts.User",
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="student_profile"
     )
@@ -196,7 +197,7 @@ class StaffMember(models.Model):
     )
 
     user = models.OneToOneField(
-        "accounts.User",
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="staff_profile"
     )
@@ -291,7 +292,7 @@ class StudentDocument(models.Model):
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     verified_by = models.ForeignKey(
-        "accounts.User",
+        settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -314,7 +315,7 @@ class Notification(models.Model):
     )
 
     user = models.ForeignKey(
-        "accounts.User",
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="notifications"
     )
@@ -366,7 +367,7 @@ class UserFavourite(models.Model):
     )
 
     user = models.ForeignKey(
-        "accounts.User",
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="favourites"
     )
@@ -397,7 +398,7 @@ class AuditLog(models.Model):
     )
 
     user = models.ForeignKey(
-        "accounts.User",
+        settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,

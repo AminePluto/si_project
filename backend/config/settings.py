@@ -36,9 +36,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'accounts',
+    'accounts.apps.AccountsConfig',
     "corsheaders",
-    "buildings"
+    "buildings.apps.BuildingsConfig"
 ]
 
 MIDDLEWARE = [
@@ -154,3 +154,5 @@ SIMPLE_JWT = {
 }
 
 MEDIA_ROOT = BASE_DIR / "private_media"
+
+AUTH_USER_MODEL = "accounts.User"
