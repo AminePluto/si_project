@@ -408,3 +408,225 @@ class AuditLog(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class Residence(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=255)
+    borough = models.CharField(max_length=100)
+    address = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+class AccommodationUnit(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    residence = models.ForeignKey(
+        Residence,
+        on_delete=models.CASCADE,
+        related_name="units",
+    )
+    name = models.CharField(max_length=100)
+    accommodation_type = models.CharField(max_length=100)
+    is_available = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["residence", "name"],
+                name="unique_unit_per_residence",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.residence.name} - {self.name}"
+
+
+class AccommodationApplication(models.Model):
+    class Status(models.TextChoices):
+        INCOMPLETE = "INCOMPLETE", "Incomplete"
+        UNDER_REVIEW = "UNDER_REVIEW", "Under review"
+        ACCEPTED = "ACCEPTED", "Accepted"
+        REJECTED = "REJECTED", "Rejected"
+        WAIT_LISTED = "WAIT_LISTED", "Wait-listed"
+        WITHDRAWN = "WITHDRAWN", "Withdrawn"
+
+    class AccommodationType(models.TextChoices):
+        ENSUITE = "ENSUITE", "Ensuite"
+        STUDIO = "STUDIO", "Studio"
+        SHARED = "SHARED", "Shared room"
+        FLAT = "FLAT", "Flat"
+        ANY = "ANY", "Any"
+
+    class Source(models.TextChoices):
+        STUDENT_PORTAL = "STUDENT_PORTAL", "Student portal"
+        RECEPTION = "RECEPTION", "Reception"
+        EMAIL = "EMAIL", "Email"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(
+        Student,
+        on_delete=models.CASCADE,
+        related_name="applications",
+    )
+    accommodation_type = models.CharField(
+        max_length=20,
+        choices=AccommodationType.choices,
+    )
+    preferred_residence = models.ForeignKey(
+        Residence,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="applications",
+    )
+    preferred_borough = models.CharField(max_length=100, blank=True)
+    arrival_date = models.DateField()
+    requested_period_months = models.PositiveIntegerField()
+    indicative_budget = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    preferences = models.TextField(blank=True)
+    source = models.CharField(
+        max_length=20,
+        choices=Source.choices,
+        default=Source.STUDENT_PORTAL,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.UNDER_REVIEW,
+    )
+    officer_comments = models.TextField(blank=True)
+    rejection_reason = models.TextField(blank=True)
+    decision_date = models.DateField(null=True, blank=True)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-submitted_at"]
+
+
+class ApplicationChoice(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    application = models.ForeignKey(
+        AccommodationApplication,
+        on_delete=models.CASCADE,
+        related_name="choices",
+    )
+    residence = models.ForeignKey(
+        Residence,
+        on_delete=models.PROTECT,
+    )
+    rank = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["rank"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["application", "rank"],
+                name="unique_application_choice_rank",
+            ),
+            models.UniqueConstraint(
+                fields=["application", "residence"],
+                name="unique_application_choice_residence",
+            ),
+        ]
+
+
+class Guarantor(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        UNDER_REVIEW = "UNDER_REVIEW", "Under review"
+        ACCEPTED = "ACCEPTED", "Accepted"
+        REJECTED = "REJECTED", "Rejected"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    application = models.OneToOneField(
+        AccommodationApplication,
+        on_delete=models.CASCADE,
+        related_name="guarantor",
+    )
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30)
+    address = models.TextField()
+    relationship = models.CharField(max_length=100, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    officer_comments = models.TextField(blank=True)
+    documents = models.JSONField(default=list, blank=True)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+
+class AccommodationOffer(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        ACCEPTED = "ACCEPTED", "Accepted"
+        DECLINED = "DECLINED", "Declined"
+        EXPIRED = "EXPIRED", "Expired"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    application = models.ForeignKey(
+        AccommodationApplication,
+        on_delete=models.CASCADE,
+        related_name="offers",
+    )
+    unit = models.ForeignKey(
+        AccommodationUnit,
+        on_delete=models.PROTECT,
+        related_name="offers",
+    )
+    period_start = models.DateField()
+    period_end = models.DateField()
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    offer_date = models.DateField(auto_now_add=True)
+    expiry_date = models.DateField(null=True, blank=True)
+
+
+class Booking(models.Model):
+    class Status(models.TextChoices):
+        CONFIRMED = "CONFIRMED", "Confirmed"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(
+        Student,
+        on_delete=models.PROTECT,
+        related_name="bookings",
+    )
+    unit = models.ForeignKey(
+        AccommodationUnit,
+        on_delete=models.PROTECT,
+        related_name="bookings",
+    )
+    offer = models.OneToOneField(
+        AccommodationOffer,
+        on_delete=models.PROTECT,
+        related_name="booking",
+    )
+    period_start = models.DateField()
+    period_end = models.DateField()
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.CONFIRMED,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def overlaps(self, start, end):
+        return self.status == self.Status.CONFIRMED and start < self.period_end and end > self.period_start
