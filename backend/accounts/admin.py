@@ -4,6 +4,13 @@ from django.contrib import admin
 from django.contrib import admin
 
 from .models import (
+    AccommodationApplication,
+    AccommodationOffer,
+    AccommodationUnit,
+    ApplicationChoice,
+    Booking,
+    Guarantor,
+    Residence,
     User,
     Student,
     StaffMember,
@@ -191,3 +198,12 @@ class AuditLogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+admin.site.register(Residence)
+admin.site.register(AccommodationUnit)
+admin.site.register(AccommodationApplication)
+admin.site.register(ApplicationChoice)
+admin.site.register(Guarantor)
+admin.site.register(AccommodationOffer)
+admin.site.register(Booking)

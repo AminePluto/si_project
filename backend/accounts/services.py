@@ -1,4 +1,4 @@
-from .models import Notification
+from .models import AuditLog, Notification
 
 
 def create_notification(user, title, message, link=""):
@@ -10,15 +10,6 @@ def create_notification(user, title, message, link=""):
         link=link
     )
 
-create_notification(
-    user=application.student.user,
-    title="Application accepted",
-    message="Your accommodation application has been accepted.",
-    link="/applications"
-)
-
-
-from .models import AuditLog
 
 
 def record_audit(
